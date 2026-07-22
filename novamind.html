@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovaMind AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0D0F14;
+      --surface:   #151820;
+      --panel:     #1C2030;
+      --border:    #252A3A;
+      --accent:    #6C8EF5;
+      --accent2:   #A78BFA;
+      --glow:      rgba(108,142,245,0.18);
+      --text:      #E8EAF0;
+      --muted:     #6B7280;
+      --user-msg:  #1E2540;
+      --ai-msg:    #131826;
+      --danger:    #EF4444;
+      --success:   #10B981;
+      --radius:    14px;
+      --font-display: 'DM Serif Display', serif;
+      --font-body:    'Inter', sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+    }
+
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 60px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .model-badge {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .btn-ghost {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: all 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── LAYOUT ── */
+    .app {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.25s;
+    }
+    .sidebar-top {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .new-chat-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-body);
+      transition: opacity 0.15s;
+    }
+    .new-chat-btn:hover { opacity: 0.88; }
+    .sidebar-section {
+      padding: 12px 16px 4px;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px;
+    }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      color: var(--muted);
+      transition: all 0.12s;
+      position: relative;
+    }
+    .chat-item:hover { background: var(--panel); color: var(--text); }
+    .chat-item.active { background: var(--panel); color: var(--text); }
+    .chat-item .chat-label {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chat-item .del-btn {
+      opacity: 0;
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: opacity 0.12s;
+    }
+    .chat-item:hover .del-btn { opacity: 1; }
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .persona-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .persona-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+    .persona-select {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+    }
+    .temp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .temp-label { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+    input[type=range] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 4px;
+    }
+    .temp-val {
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      width: 24px;
+      text-align: right;
+    }
+
+    /* ── MAIN CHAT ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* Welcome screen */
+    .welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .welcome-orb {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--accent), var(--accent2));
+      box-shadow: 0 0 60px var(--glow);
+      margin-bottom: 28px;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 40px var(--glow); }
+      50%       { box-shadow: 0 0 80px rgba(108,142,245,0.35); }
+    }
+    .welcome h1 {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--text), var(--muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .welcome p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 400px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+    .starter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 520px;
+      width: 100%;
+    }
+    .starter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .starter-card:hover {
+      border-color: var(--accent);
+      background: var(--panel);
+      transform: translateY(-2px);
+    }
+    .starter-card .starter-icon { font-size: 1.2rem; margin-bottom: 6px; }
+    .starter-card .starter-text { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+    /* Messages */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 0;
+      display: none;
+      flex-direction: column;
+      gap: 0;
+    }
+    .messages.visible { display: flex; }
+    .msg-row {
+      display: flex;
+      padding: 10px 28px;
+      gap: 16px;
+      animation: fadein 0.2s ease;
+    }
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .msg-row.user { background: var(--user-msg); border-left: 3px solid var(--accent); }
+    .msg-row.ai { background: var(--ai-msg); border-left: 3px solid transparent; }
+    .msg-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .msg-avatar.user-av { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+    .msg-avatar.ai-av { background: var(--panel); border: 1px solid var(--border); }
+    .msg-body { flex: 1; min-width: 0; }
+    .msg-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .msg-meta .role-label { font-weight: 600; color: var(--text); }
+    .msg-content {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-content code {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      color: var(--accent2);
+    }
+    .msg-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+    .msg-act-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: all 0.12s;
+    }
+    .msg-act-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Typing indicator */
+    .typing-row { padding: 12px 28px; display: flex; gap: 16px; align-items: center; }
+    .typing-dots { display: flex; gap: 5px; padding: 4px 0; }
+    .typing-dots span {
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+      40%            { opacity: 1;   transform: scale(1); }
+    }
+
+    /* Input area */
+    .input-zone {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 28px 20px;
+      flex-shrink: 0;
+    }
+    .input-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tool-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: all 0.12s;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tool-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(108,142,245,0.1); }
+    .input-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      transition: border-color 0.15s;
+    }
+    .input-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+    #msg-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: var(--font-body);
+      resize: none;
+      min-height: 24px;
+      max-height: 160px;
+      line-height: 1.6;
+    }
+    #msg-input::placeholder { color: var(--muted); }
+    .send-btn {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .send-btn:not(:disabled):hover { opacity: 0.85; }
+    .input-hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    /* Token counter */
+    .token-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .token-label { font-size: 0.7rem; color: var(--muted); }
+    .token-track {
+      flex: 1;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .token-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+    .token-count { font-size: 0.7rem; color: var(--accent); font-family: var(--font-mono); }
+
+    /* Settings panel */
+    .settings-panel {
+      position: fixed; top: 0; right: -340px;
+      width: 340px; height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 100;
+      display: flex; flex-direction: column;
+      transition: right 0.3s ease;
+      box-shadow: -12px 0 40px rgba(0,0,0,0.4);
+    }
+    .settings-panel.open { right: 0; }
+    .panel-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel-header h2 { font-size: 1rem; font-weight: 600; }
+    .close-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 1.2rem; cursor: pointer; padding: 4px;
+    }
+    .panel-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+    .setting-group { margin-bottom: 24px; }
+    .setting-group label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 8px;
+    }
+    .setting-input {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-family: var(--font-body);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .setting-input:focus { border-color: var(--accent); }
+    textarea.setting-input { resize: vertical; min-height: 90px; }
+    .setting-note { font-size: 0.72rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .save-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; color: #fff;
+      border-radius: 10px; padding: 11px;
+      font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; font-family: var(--font-body);
+      transition: opacity 0.15s;
+    }
+    .save-btn:hover { opacity: 0.88; }
+    .toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      z-index: 999;
+      transition: transform 0.3s;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* File upload preview */
+    .file-preview {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .file-chip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .file-chip button {
+      background: none; border: none; color: var(--danger);
+      cursor: pointer; font-size: 0.9rem; padding: 0; line-height: 1;
+    }
+
+    /* Image preview in messages */
+    .msg-img { max-width: 320px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border); }
+
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .starter-grid { grid-template-columns: 1fr; }
+      .msg-row { padding: 10px 14px; }
+      .input-zone { padding: 12px 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">✦</div>
+    NovaMind
+  </a>
+  <div class="header-right">
+    <span class="model-badge">AuzaTech · claude-sonnet-4-6</span>
+    <button class="btn-ghost" onclick="clearAll()">🗑 Clear all</button>
+    <button class="btn-ghost" onclick="toggleSettings()">⚙ Settings</button>
+  </div>
+</header>
+
+<!-- APP -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <button class="new-chat-btn" onclick="newChat()">
+        ✦ New Chat
+      </button>
+    </div>
+    <div class="sidebar-section">Conversations</div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sidebar-footer">
+      <div class="persona-row">
+        <span class="persona-label">Persona</span>
+        <select class="persona-select" id="personaSelect" onchange="applyPersona()">
+          <option value="default">🤖 Assistant</option>
+          <option value="developer">💻 Developer</option>
+          <option value="tutor">📚 Tutor</option>
+          <option value="creative">🎨 Creative</option>
+          <option value="analyst">📊 Analyst</option>
+        </select>
+      </div>
+      <div class="temp-row">
+        <span class="temp-label">Creativity</span>
+        <input type="range" id="tempSlider" min="0" max="1" step="0.1" value="0.7" oninput="updateTemp(this.value)"/>
+        <span class="temp-val" id="tempVal">0.7</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- Welcome -->
+    <div class="welcome" id="welcome">
+      <div class="welcome-orb"></div>
+      <h1>Good to see you, Solomon.</h1>
+      <p>NovaMind is your intelligent AI companion — ask anything, explore ideas, write code, or just think out loud.</p>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:-20px;margin-bottom:36px;">Built by <span style="color:var(--accent2);font-weight:600">Solomon</span> · Powered by <span style="color:var(--accent);font-weight:600">AuzaTech</span></p>
+      <div class="starter-grid">
+        <div class="starter-card" onclick="useSuggestion('Explain how neural networks learn from data, step by step.')">
+          <div class="starter-icon">🧠</div>
+          <div class="starter-text">How do neural networks actually learn?</div>
+        </div>
+        <div class="starter-card" onclick="useSuggestion('Write me a Python function that connects to a MySQL database and runs a SELECT query safely.')">
+          <div class="starter-icon">💻</div>
+          <div class="starter-text">Write a safe MySQL query function in Python</div>
+        </div>
+        <div class="starter-card" onclick="useSuggestion('Give me 5 solid business ideas for a Nigerian student with limited startup capital.')">
+          <div class="starter-icon">💡</div>
+          <div class="starter-text">Business ideas for a Nigerian student</div>
+        </div>
+        <div class="starter-card" onclick="useSuggestion('Debug this logic for me: I want to validate a Nigerian phone number (starts with 070, 080, 081, 090, or 091, followed by 8 digits).')">
+          <div class="starter-icon">🐛</div>
+          <div class="starter-text">Validate a Nigerian phone number format</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages" id="msgContainer"></div>
+
+    <!-- Input -->
+    <div class="input-zone">
+      <div class="file-preview" id="filePreview"></div>
+      <div class="input-toolbar">
+        <button class="tool-btn" onclick="triggerFile()" title="Attach image">📎 Attach</button>
+        <button class="tool-btn" id="webSearchBtn" onclick="toggleWebSearch()" title="Web search">🌐 Web Search</button>
+        <button class="tool-btn" onclick="copyLast()" title="Copy last reply">📋 Copy reply</button>
+        <button class="tool-btn" onclick="downloadChat()" title="Download chat">⬇ Export</button>
+      </div>
+      <div class="input-box">
+        <textarea id="msg-input" placeholder="Ask anything…" rows="1"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">➤</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*,application/pdf" style="display:none" onchange="handleFile(event)"/>
+      <div class="token-bar">
+        <span class="token-label">Context usage</span>
+        <div class="token-track"><div class="token-fill" id="tokenFill" style="width:0%"></div></div>
+        <span class="token-count" id="tokenCount">0 / 8k</span>
+      </div>
+      <div class="input-hint">⏎ Send · Shift+⏎ New line · ✦ Powered by <strong style="color:var(--accent)">AuzaTech</strong> · Built by <strong style="color:var(--accent2)">Solomon</strong></div>
+    </div>
+  </main>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div class="settings-panel" id="settingsPanel">
+  <div class="panel-header">
+    <h2>Settings</h2>
+    <button class="close-btn" onclick="toggleSettings()">✕</button>
+  </div>
+  <div class="panel-body">
+    <div class="setting-group">
+      <label>System Prompt</label>
+      <textarea class="setting-input" id="systemPromptInput" rows="5" placeholder="You are a helpful AI assistant…">You are NovaMind, a sharp, friendly AI assistant. You give clear, concise answers. When writing code, always use comments. When explaining concepts, use examples. You're talking with Solomon, a Computer Science student in Nigeria who loves building real-world projects.</textarea>
+      <div class="setting-note">This shapes how the AI behaves in every conversation.</div>
+    </div>
+    <div class="setting-group">
+      <label>Max Response Tokens</label>
+      <input class="setting-input" id="maxTokensInput" type="number" value="1000" min="100" max="4000"/>
+      <div class="setting-note">Higher = longer responses, but slower.</div>
+    </div>
+    <div class="setting-group">
+      <label>Chat Name Prefix</label>
+      <input class="setting-input" id="chatPrefixInput" type="text" value="Chat" placeholder="Chat"/>
+    </div>
+    <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+const state = {
+  chats: JSON.parse(localStorage.getItem('nm_chats') || '{}'),
+  activeId: null,
+  isLoading: false,
+  webSearch: false,
+  attachedFile: null,
+  temperature: 0.7,
+  persona: 'default',
+  settings: JSON.parse(localStorage.getItem('nm_settings') || '{}')
+};
+
+const personas = {
+  default:   'You are NovaMind, a sharp, friendly AI assistant. You give clear, concise answers.',
+  developer: 'You are NovaMind in Developer mode. You specialise in code. Always write clean, commented code. Favour practical examples.',
+  tutor:     'You are NovaMind in Tutor mode. Break down complex topics step by step with analogies and examples. Ask check-in questions.',
+  creative:  'You are NovaMind in Creative mode. Think outside the box, use vivid language, and embrace imagination.',
+  analyst:   'You are NovaMind in Analyst mode. Be data-driven, structured, and objective. Use bullet points and clear logic.'
+};
+
+// ── INIT ──
+(function init() {
+  loadSettings();
+  renderChatList();
+  if (Object.keys(state.chats).length === 0) newChat();
+  else {
+    const ids = Object.keys(state.chats);
+    loadChat(ids[ids.length - 1]);
+  }
+})();
+
+function loadSettings() {
+  const s = state.settings;
+  if (s.systemPrompt)  document.getElementById('systemPromptInput').value = s.systemPrompt;
+  if (s.maxTokens)     document.getElementById('maxTokensInput').value    = s.maxTokens;
+  if (s.chatPrefix)    document.getElementById('chatPrefixInput').value   = s.chatPrefix;
+}
+
+// ── CHAT MANAGEMENT ──
+function newChat() {
+  const id = 'c_' + Date.now();
+  const prefix = (state.settings.chatPrefix || 'Chat');
+  const count = Object.keys(state.chats).length + 1;
+  state.chats[id] = { id, name: `${prefix} ${count}`, messages: [] };
+  saveChats();
+  loadChat(id);
+}
+
+function loadChat(id) {
+  state.activeId = id;
+  renderChatList();
+  renderMessages();
+}
+
+function deleteChat(id, e) {
+  e.stopPropagation();
+  delete state.chats[id];
+  saveChats();
+  const ids = Object.keys(state.chats);
+  if (ids.length === 0) newChat();
+  else loadChat(ids[ids.length - 1]);
+}
+
+function clearAll() {
+  if (!confirm('Delete all conversations?')) return;
+  state.chats = {};
+  saveChats();
+  newChat();
+  showToast('All chats cleared.');
+}
+
+function saveChats() {
+  localStorage.setItem('nm_chats', JSON.stringify(state.chats));
+}
+
+function renderChatList() {
+  const list = document.getElementById('chatList');
+  list.innerHTML = '';
+  const ids = Object.keys(state.chats).reverse();
+  if (ids.length === 0) {
+    list.innerHTML = '<div style="padding:10px 12px;font-size:0.78rem;color:var(--muted);">No conversations yet.</div>';
+    return;
+  }
+  ids.forEach(id => {
+    const chat = state.chats[id];
+    const div = document.createElement('div');
+    div.className = 'chat-item' + (id === state.activeId ? ' active' : '');
+    div.innerHTML = `<span style="font-size:0.85rem">💬</span><span class="chat-label">${escHtml(chat.name)}</span>
+      <button class="del-btn" onclick="deleteChat('${id}',event)" title="Delete">✕</button>`;
+    div.onclick = () => loadChat(id);
+    list.appendChild(div);
+  });
+}
+
+// ── MESSAGES ──
+function renderMessages() {
+  const chat = state.chats[state.activeId];
+  const container = document.getElementById('msgContainer');
+  const welcome   = document.getElementById('welcome');
+  container.innerHTML = '';
+  if (!chat || chat.messages.length === 0) {
+    container.classList.remove('visible');
+    welcome.style.display = 'flex';
+    updateTokenBar(0);
+    return;
+  }
+  welcome.style.display = 'none';
+  container.classList.add('visible');
+  chat.messages.forEach((msg, i) => appendMessageDOM(msg, i));
+  container.scrollTop = container.scrollHeight;
+  updateTokenBar(chat.messages.reduce((a, m) => a + estimateTokens(m.content), 0));
+}
+
+function appendMessageDOM(msg, idx) {
+  const container = document.getElementById('msgContainer');
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + msg.role;
+  const isUser = msg.role === 'user';
+  const time = msg.time ? new Date(msg.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '';
+
+  let contentHtml = '';
+  if (msg.image) {
+    contentHtml += `<img src="${msg.image}" class="msg-img" alt="attachment"/><br/>`;
+  }
+  contentHtml += `<div class="msg-content">${formatContent(msg.content)}</div>`;
+
+  row.innerHTML = `
+    <div class="msg-avatar ${isUser ? 'user-av' : 'ai-av'}">${isUser ? '👤' : '✦'}</div>
+    <div class="msg-body">
+      <div class="msg-meta">
+        <span class="role-label">${isUser ? 'You' : 'NovaMind'}</span>
+        <span>${time}</span>
+      </div>
+      ${contentHtml}
+      ${!isUser ? `<div class="msg-actions">
+        <button class="msg-act-btn" onclick="copyMsg(${idx})">📋 Copy</button>
+        <button class="msg-act-btn" onclick="regenerate(${idx})">↺ Retry</button>
+      </div>` : ''}
+    </div>`;
+  container.appendChild(row);
+}
+
+function formatContent(text) {
+  return escHtml(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+// ── SEND ──
+async function sendMessage() {
+  const input = document.getElementById('msg-input');
+  const text = input.value.trim();
+  if (!text && !state.attachedFile) return;
+  if (state.isLoading) return;
+
+  const chat = state.chats[state.activeId];
+  const welcome = document.getElementById('welcome');
+  const container = document.getElementById('msgContainer');
+
+  // Auto-name chat from first message
+  if (chat.messages.length === 0) {
+    chat.name = text.length > 40 ? text.slice(0, 40) + '…' : (text || 'Image chat');
+    renderChatList();
+  }
+
+  // Build user message
+  const userMsg = { role: 'user', content: text, time: Date.now() };
+  if (state.attachedFile) {
+    userMsg.image = state.attachedFile.dataUrl;
+    userMsg.fileType = state.attachedFile.type;
+    userMsg.fileName = state.attachedFile.name;
+  }
+  chat.messages.push(userMsg);
+
+  // Show UI
+  welcome.style.display = 'none';
+  container.classList.add('visible');
+  appendMessageDOM(userMsg, chat.messages.length - 1);
+  input.value = '';
+  input.style.height = '';
+  clearAttachment();
+
+  // Typing
+  const typingEl = showTyping();
+  container.scrollTop = container.scrollHeight;
+
+  state.isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  try {
+    const reply = await callClaude(chat.messages);
+    const aiMsg = { role: 'assistant', content: reply, time: Date.now() };
+    chat.messages.push(aiMsg);
+    saveChats();
+    typingEl.remove();
+    appendMessageDOM(aiMsg, chat.messages.length - 1);
+    container.scrollTop = container.scrollHeight;
+    updateTokenBar(chat.messages.reduce((a, m) => a + estimateTokens(m.content), 0));
+  } catch (err) {
+    typingEl.remove();
+    const errMsg = { role: 'assistant', content: '⚠ ' + (err.message || 'Something went wrong. Please try again.'), time: Date.now() };
+    chat.messages.push(errMsg);
+    saveChats();
+    appendMessageDOM(errMsg, chat.messages.length - 1);
+  } finally {
+    state.isLoading = false;
+    document.getElementById('sendBtn').disabled = false;
+    container.scrollTop = container.scrollHeight;
+  }
+}
+
+// ── CLAUDE API ──
+async function callClaude(messages) {
+  const systemBase = personas[state.persona] || personas.default;
+  const customSystem = document.getElementById('systemPromptInput').value.trim();
+  const systemPrompt = customSystem || systemBase;
+  const maxTokens = parseInt(document.getElementById('maxTokensInput').value) || 1000;
+
+  // Build API messages
+  const apiMessages = messages.map(msg => {
+    if (msg.image && msg.role === 'user') {
+      const content = [];
+      if (msg.content) content.push({ type: 'text', text: msg.content });
+      const mediaType = msg.fileType || 'image/jpeg';
+      const base64 = msg.image.split(',')[1];
+      content.push({ type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } });
+      return { role: 'user', content };
+    }
+    return { role: msg.role === 'user' ? 'user' : 'assistant', content: msg.content };
+  });
+
+  const tools = state.webSearch ? [{ type: 'web_search_20250305', name: 'web_search' }] : undefined;
+
+  const body = {
+    model: 'claude-sonnet-4-6',
+    max_tokens: maxTokens,
+    system: systemPrompt,
+    messages: apiMessages
+  };
+  if (tools) body.tools = tools;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API error ${res.status}`);
+  }
+
+  const data = await res.json();
+  const fullText = data.content
+    .filter(b => b.type === 'text')
+    .map(b => b.text)
+    .join('\n');
+  return fullText || '(No response)';
+}
+
+// ── UI HELPERS ──
+function showTyping() {
+  const container = document.getElementById('msgContainer');
+  const el = document.createElement('div');
+  el.className = 'typing-row';
+  el.innerHTML = `<div class="msg-avatar ai-av">✦</div>
+    <div class="typing-dots"><span></span><span></span><span></span></div>`;
+  container.appendChild(el);
+  return el;
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = '';
+  el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+}
+
+function useSuggestion(text) {
+  const input = document.getElementById('msg-input');
+  input.value = text;
+  autoResize(input);
+  input.focus();
+}
+
+function applyPersona() {
+  state.persona = document.getElementById('personaSelect').value;
+  showToast('Persona changed. Next message uses new persona.');
+}
+
+function updateTemp(v) {
+  state.temperature = parseFloat(v);
+  document.getElementById('tempVal').textContent = v;
+}
+
+function estimateTokens(text) {
+  return Math.ceil((text || '').length / 4);
+}
+
+function updateTokenBar(tokens) {
+  const max = 8000;
+  const pct = Math.min((tokens / max) * 100, 100);
+  document.getElementById('tokenFill').style.width = pct + '%';
+  document.getElementById('tokenCount').textContent = `${tokens.toLocaleString()} / 8k`;
+}
+
+function copyMsg(idx) {
+  const msg = state.chats[state.activeId]?.messages[idx];
+  if (msg) { navigator.clipboard.writeText(msg.content); showToast('Copied!'); }
+}
+
+function copyLast() {
+  const msgs = state.chats[state.activeId]?.messages || [];
+  const last = [...msgs].reverse().find(m => m.role === 'assistant');
+  if (last) { navigator.clipboard.writeText(last.content); showToast('Last reply copied!'); }
+  else showToast('No AI reply yet.');
+}
+
+function regenerate(idx) {
+  const chat = state.chats[state.activeId];
+  if (!chat) return;
+  chat.messages.splice(idx);
+  saveChats();
+  renderMessages();
+  sendMessage();
+}
+
+function downloadChat() {
+  const chat = state.chats[state.activeId];
+  if (!chat) return;
+  const text = chat.messages.map(m => `[${m.role.toUpperCase()}]\n${m.content}`).join('\n\n---\n\n');
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${chat.name.replace(/\s+/g,'-')}.txt`;
+  a.click();
+  showToast('Chat exported!');
+}
+
+// ── FILE ATTACH ──
+function triggerFile() { document.getElementById('fileInput').click(); }
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    state.attachedFile = { dataUrl: ev.target.result, type: file.type, name: file.name };
+    renderFilePreview();
+  };
+  reader.readAsDataURL(file);
+}
+function renderFilePreview() {
+  const preview = document.getElementById('filePreview');
+  if (!state.attachedFile) { preview.innerHTML = ''; return; }
+  preview.innerHTML = `<div class="file-chip">📎 ${escHtml(state.attachedFile.name)}
+    <button onclick="clearAttachment()">✕</button></div>`;
+}
+function clearAttachment() {
+  state.attachedFile = null;
+  document.getElementById('fileInput').value = '';
+  renderFilePreview();
+}
+
+// ── WEB SEARCH TOGGLE ──
+function toggleWebSearch() {
+  state.webSearch = !state.webSearch;
+  const btn = document.getElementById('webSearchBtn');
+  btn.classList.toggle('active', state.webSearch);
+  showToast(state.webSearch ? 'Web search ON' : 'Web search OFF');
+}
+
+// ── SETTINGS ──
+function toggleSettings() {
+  document.getElementById('settingsPanel').classList.toggle('open');
+}
+function saveSettings() {
+  state.settings = {
+    systemPrompt: document.getElementById('systemPromptInput').value,
+    maxTokens:    document.getElementById('maxTokensInput').value,
+    chatPrefix:   document.getElementById('chatPrefixInput').value
+  };
+  localStorage.setItem('nm_settings', JSON.stringify(state.settings));
+  toggleSettings();
+  showToast('Settings saved!');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ── UTILS ──
+function escHtml(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
